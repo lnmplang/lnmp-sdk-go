@@ -1,14 +1,23 @@
-# Build
+# Build outputs
+.cache/
 bin/
-pkg/
 **/bin/
-**/pkg/
+dist/
 
 # Editor
 .vscode/
+.idea/
 
 # OS
 .DS_Store
+Thumbs.db
 
-# Go module files
+# Go module files (generated)
 go.sum
+
+# WASM cache
+.cache/
+
+# Test coverage
+coverage.out
+*.coverprofile

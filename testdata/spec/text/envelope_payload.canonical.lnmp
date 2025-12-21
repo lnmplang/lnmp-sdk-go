@@ -1,0 +1,6 @@
+# Canonical envelope payload
+# F7=is_active, F12=user_id, F20=name, F23=roles
+F7=1
+F12=14532
+F20=Alice
+F23=[admin,developer]

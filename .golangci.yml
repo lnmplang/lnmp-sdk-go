@@ -1,0 +1,92 @@
+# golangci-lint configuration for LNMP Go SDK
+# https://golangci-lint.run/usage/configuration/
+
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+  exclude-dirs:
+    - examples
+    - vendor
+    - .cache
+    - testdata
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+
+linters:
+  default: standard
+  enable:
+    # Essential checks only
+    - misspell
+    - unconvert
+    - bodyclose
+    - noctx
+    - errorlint
+    - whitespace
+
+  disable:
+    - gocritic     # Too many style opinions  
+    - gosec        # Protocol code has intentional patterns
+    - depguard     # We don't restrict imports
+    - funlen       # Some codec functions are long by necessity
+    - gocyclo      # Binary parsing has complex logic
+    - gocognit     # Same reason
+    - lll          # Line length not enforced
+    - mnd          # Magic numbers allowed in protocol constants
+
+  settings:
+    govet:
+      disable:
+        - fieldalignment  # Struct field ordering is intentional
+        - shadow          # Some shadowing is acceptable
+    
+    staticcheck:
+      checks:
+        - all
+        - -ST1000   # Package comments (generated files)
+        - -ST1003   # Naming conventions (FID names follow protocol)
+        - -ST1016   # Receiver names (mixed is acceptable)
+        - -ST1020   # Function comment format
+        - -ST1021   # Type comment format
+        - -ST1022   # Var comment format
+        - -SA4026   # -0.0 literal (intentional test case)
+        - -S1016    # Struct conversion (explicit is clearer)
+        - -QF1001   # De Morgan's law (readability)
+        - -QF1003   # Tagged switch (code clarity)
+    
+    misspell:
+      locale: US
+
+issues:
+  exclude-dirs:
+    - vendor
+    - .cache
+    - testdata
+    - examples
+  
+  exclude-rules:
+    # Test files are more relaxed
+    - path: _test\.go
+      linters:
+        - errcheck
+        - unparam
+        - unused
+    
+    # Generated FID file
+    - path: fid\.go
+      linters:
+        - all
+    
+    # Binary codec has complex error handling
+    - path: binary\.go
+      linters:
+        - errcheck
+    
+    # Examples are for demonstration
+    - path: examples/
+      linters:
+        - unused
