@@ -43,6 +43,7 @@ const (
 
 // Message represents a network message
 type Message struct {
+	ID       string             `json:"id,omitempty"`
 	Envelope *envelope.Envelope `json:"envelope"`
 	Kind     MessageKind        `json:"kind"`
 	Priority uint8              `json:"priority"` // 0-255

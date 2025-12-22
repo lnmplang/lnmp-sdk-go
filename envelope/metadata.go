@@ -138,7 +138,7 @@ func NewEnvelopeBinaryCodec() *EnvelopeBinaryCodec {
 
 // Encode encodes envelope to binary
 func (c *EnvelopeBinaryCodec) Encode(env *Envelope) []byte {
-	buf := make([]byte, 0, 64)
+	buf := make([]byte, 0, 128)
 
 	// Version
 	buf = append(buf, c.Version)
@@ -147,6 +147,11 @@ func (c *EnvelopeBinaryCodec) Encode(env *Envelope) []byte {
 	ts := make([]byte, 8)
 	binary.LittleEndian.PutUint64(ts, uint64(env.CreatedAt))
 	buf = append(buf, ts...)
+
+	// Source length + data
+	source := env.Source
+	buf = append(buf, byte(len(source)))
+	buf = append(buf, []byte(source)...)
 
 	// TraceID length + data
 	traceID := env.TraceID
@@ -177,6 +182,18 @@ func (c *EnvelopeBinaryCodec) Decode(data []byte) (*Envelope, error) {
 	// Timestamp
 	env.CreatedAt = int64(binary.LittleEndian.Uint64(data[pos:]))
 	pos += 8
+
+	// Source
+	if pos >= len(data) {
+		return env, nil
+	}
+	sourceLen := int(data[pos])
+	pos++
+	if pos+sourceLen > len(data) {
+		return env, nil
+	}
+	env.Source = string(data[pos : pos+sourceLen])
+	pos += sourceLen
 
 	// TraceID
 	if pos >= len(data) {
